@@ -25,7 +25,6 @@ def is_valid_name(name):
 
 
 def is_valid_section(section):
-
         if len(section) != 3:
             return False
 
@@ -37,13 +36,15 @@ def is_valid_section(section):
     
         return True
 
-
-def is_student_exist(students,name,section):
+def find_student(students, name, section):
     for student in students:
         if student.name.lower() == name.lower() and student.section == section:
-            return True
+            return student
+        
+    return None
 
-    return False
+def is_student_exist(students, name, section):
+    return find_student(students, name, section) is not None
 
 def add_student(students):
     while True:
@@ -146,54 +147,16 @@ def show_all_average_students(students):
 
 def delete_student(students):
 
-    if not students:
-        print('No students registered yet')
-        return
+    name = input('Student name: ').strip()
+    section = input('Student section: ').strip().upper()
 
-    while True:
-        name = input('Enter student name: ').strip()
+    student = find_student(students, name, section)
 
-        if is_valid_name(name):
-            break
-
-        print('please enter a valid name')
-
-    while True:
-        section = input("Enter section: ").strip().upper()
-
-        if is_valid_section(section):
-            break
-
-        print('please enter a valid section: ')
-
-    if not is_student_exist(students, name, section):
-        print('student not found')
-        return
-
-    while True:
-        confirmation = input(
-            'Are you sure you want to delete this student? (y/n): '
-        ).strip().lower()
-
-        if confirmation == 'y':
-            break
-
-        elif confirmation == 'n':
-            print('deletion cancelled')
-            return
-
-        else:
-            print('please enter y or n')
-
-    for index, student in enumerate(students):
-
-        if student.name.lower() == name.lower() and student.section == section:
-            students.pop(index)
-            print(
-                f'this student {student.name} of this section '
-                f'{student.section} was deleted'
-            )
-            break
+    if student is not None:
+        students.remove(student)
+        print('Student deleted successfully.')
+    else:
+        print('Student not found.')
 
 
 def show_failed_students(students):
